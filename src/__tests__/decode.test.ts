@@ -446,6 +446,18 @@ test('should decode 10x10 1-bit image as a cross', () => {
   );
 });
 
+test.each([
+  ['RGB', 'color-5x5-tiled.tif', 'color-5x5.tif'],
+  ['greyscale with alpha', 'greya16-tiled.tif', 'greya16.tif'],
+])('should decode all channels of tiled %s images', (_, tiled, striped) => {
+  const [tiledImage] = decode(readImage(tiled));
+  const [stripedImage] = decode(readImage(striped));
+
+  expect(tiledImage.tiled).toBe(true);
+  expect(stripedImage.tiled).toBe(false);
+  expect(tiledImage.data).toStrictEqual(stripedImage.data);
+});
+
 test('should decode 15x15 image with tile data', () => {
   const decoded = decode(readImage('crosshair_tiled.tif'));
 
