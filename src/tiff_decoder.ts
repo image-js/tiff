@@ -355,6 +355,10 @@ export default class TIFFDecoder extends IOBuffer {
     const nwidth = Math.ceil(width / twidth);
     const nheight = Math.ceil(height / theight);
 
+    // With a planar configuration of 2, each tile only stores one sample per pixel.
+    const samplesPerTilePixel =
+      ifd.planarConfiguration === 1 ? ifd.samplesPerPixel : 1;
+
     const tileOffsets = ifd.tileOffsets;
     const tileByteCounts = ifd.tileByteCounts;
     const littleEndian = this.isLittleEndian();
@@ -404,11 +408,14 @@ export default class TIFFDecoder extends IOBuffer {
 
               if (ix >= width || iy >= height) continue;
 
-              const tilePixelIndex = ty * twidth + tx;
-              const value = readSamples(uncompressed, tilePixelIndex);
-
+              const tilePixelIndex = (ty * twidth + tx) * samplesPerTilePixel;
               const outputPixelIndex = (iy * width + ix) * ifd.samplesPerPixel;
-              output[outputPixelIndex] = value;
+              for (let sample = 0; sample < samplesPerTilePixel; sample++) {
+                output[outputPixelIndex + sample] = readSamples(
+                  uncompressed,
+                  tilePixelIndex + sample,
+                );
+              }
             }
           }
         }
