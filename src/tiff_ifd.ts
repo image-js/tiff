@@ -48,6 +48,14 @@ export default class TiffIfd extends Ifd {
   }
   public get bitsPerSample(): number {
     const data = this.get('BitsPerSample');
+    // TIFF 6.0 (pp. 21, 29) allows bilevel images to omit BitsPerSample.
+    if (
+      data === undefined &&
+      this.samplesPerPixel === 1 &&
+      (this.type === 0 || this.type === 1)
+    ) {
+      return 1;
+    }
     if (data && typeof data !== 'number') {
       return data[0];
     }

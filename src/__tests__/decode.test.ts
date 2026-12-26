@@ -401,6 +401,23 @@ test('should decode image compressed with deflate algorithm', () => {
   });
 });
 
+test('should default BitsPerSample to 1 in bilevel image metadata', () => {
+  const [image] = decode(readImage('bw-default-bits-per-sample.tif'), {
+    ignoreImageData: true,
+  });
+
+  expect(image.get('BitsPerSample')).toBeUndefined();
+  expect(image.bitsPerSample).toBe(1);
+});
+
+test('should decode a bilevel image without BitsPerSample', () => {
+  const [image] = decode(readImage('bw-default-bits-per-sample.tif'));
+
+  expect(image.data).toStrictEqual(
+    new Uint8Array([1, 0, 0, 1, 1, 0, 1, 0, 1, 0]),
+  );
+});
+
 test('should decode basic 2x2 1-bit image', () => {
   const decoded = decode(readImage('bw1bit.tif'));
 
