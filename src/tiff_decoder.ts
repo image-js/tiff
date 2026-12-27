@@ -453,10 +453,17 @@ export default class TIFFDecoder extends IOBuffer {
   private convertAlpha(ifd: TiffIfd): void {
     if (ifd.alpha && ifd.associatedAlpha) {
       const { data, components, maxSampleValue } = ifd;
+      const isInteger =
+        data instanceof Uint8Array || data instanceof Uint16Array;
       for (let i = 0; i < data.length; i += components) {
         const alphaValue = data[i + components - 1];
+        if (isInteger && alphaValue === 0) {
+          data.fill(0, i, i + components - 1);
+          continue;
+        }
         for (let j = 0; j < components - 1; j++) {
-          data[i + j] = Math.round((data[i + j] * maxSampleValue) / alphaValue);
+          const value = Math.round((data[i + j] * maxSampleValue) / alphaValue);
+          data[i + j] = isInteger ? Math.min(value, maxSampleValue) : value;
         }
       }
     }

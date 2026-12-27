@@ -315,6 +315,24 @@ test('should decode RGB 8bit data with pre-multiplied alpha and lost precision',
   expect(result.data).toStrictEqual(expectedData);
 });
 
+test('should clamp colors above the associated alpha instead of wrapping', () => {
+  const image = readImage('color-alpha-2x2.tif');
+  const [metadata] = decode(image, { ignoreImageData: true });
+  // Replace the uncompressed strip with three pixels from #95 and a transparent pixel.
+  image.set(
+    [221, 125, 49, 220, 184, 185, 186, 183, 63, 64, 65, 61, 1, 0, 0, 0],
+    metadata.stripOffsets[0],
+  );
+
+  const [result] = decode(image);
+
+  expect(result.data).toStrictEqual(
+    Uint8Array.from([
+      255, 145, 57, 220, 255, 255, 255, 183, 255, 255, 255, 61, 0, 0, 0, 0,
+    ]),
+  );
+});
+
 test('should decode with onlyFirst', () => {
   const result = decode(readImage('grey8.tif'), { pages: [0] });
 
